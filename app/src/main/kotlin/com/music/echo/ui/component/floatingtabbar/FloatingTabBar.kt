@@ -40,7 +40,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -87,6 +86,8 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import echo.tweaks.EchoTweaksTabGestures
+import echo.tweaks.echoTweaksClickable
 
 /**
  * A floating tab bar that can transition between inline and expanded states.
@@ -371,6 +372,7 @@ interface FloatingTabBarScope {
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     indication: (@Composable () -> Indication)? = { LocalIndication.current },
+    gestures: EchoTweaksTabGestures = EchoTweaksTabGestures(),
   )
 
   /**
@@ -390,6 +392,7 @@ interface FloatingTabBarScope {
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     indication: (@Composable () -> Indication)? = { LocalIndication.current },
+    gestures: EchoTweaksTabGestures = EchoTweaksTabGestures(),
   )
 }
 
@@ -486,7 +489,7 @@ private fun SharedTransitionScope.InlineTab(
         .background(color = colors.backgroundColor, shape = shapes.tabBarShape)
         .clip(shapes.tabBarShape)
         .then(tabBarContentModifier)
-        .combinedClickable(
+        .echoTweaksClickable(
           onClick = {
             onInlineTabClick()
             inlineTab.onClick()
@@ -494,6 +497,10 @@ private fun SharedTransitionScope.InlineTab(
           onLongClick = inlineTab.onLongClick,
           indication = inlineTab.indication?.invoke(),
           interactionSource = remember { MutableInteractionSource() },
+          gestures = inlineTab.gestures.mapStandardTo {
+            onInlineTabClick()
+            inlineTab.onClick()
+          },
         )
         .padding(sizes.tabInlineContentPadding),
   ) {
@@ -541,11 +548,12 @@ private fun SharedTransitionScope.InlineStandaloneTab(
         .background(color = colors.backgroundColor, shape = shapes.standaloneTabShape)
         .clip(shapes.standaloneTabShape)
         .then(tabBarContentModifier)
-        .combinedClickable(
+        .echoTweaksClickable(
           onClick = standaloneTab.onClick,
           onLongClick = standaloneTab.onLongClick,
           indication = standaloneTab.indication?.invoke(),
           interactionSource = remember { MutableInteractionSource() },
+          gestures = standaloneTab.gestures,
         ),
   )
 }
@@ -808,11 +816,12 @@ private fun SharedTransitionScope.ExpandedTabs(
               }
               .skipToLookaheadSize()
               .clip(shapes.tabShape)
-              .combinedClickable(
+              .echoTweaksClickable(
                 onClick = tab.onClick,
                 onLongClick = tab.onLongClick,
                 indication = tab.indication?.invoke(),
                 interactionSource = remember { MutableInteractionSource() },
+                gestures = tab.gestures,
               )
               .padding(sizes.tabExpandedContentPadding),
         )
@@ -847,11 +856,12 @@ private fun SharedTransitionScope.ExpandedStandaloneTab(
         .background(color = colors.backgroundColor, shape = shapes.standaloneTabShape)
         .clip(shapes.standaloneTabShape)
         .then(tabBarContentModifier)
-        .combinedClickable(
+        .echoTweaksClickable(
           onClick = standaloneTab.onClick,
           onLongClick = standaloneTab.onLongClick,
           indication = standaloneTab.indication?.invoke(),
           interactionSource = remember { MutableInteractionSource() },
+          gestures = standaloneTab.gestures,
         ),
   )
 }
@@ -998,6 +1008,7 @@ private class FloatingTabBarScopeImpl : FloatingTabBarScope {
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
     indication: (@Composable () -> Indication)?,
+    gestures: EchoTweaksTabGestures,
   ) {
     tabs.add(
       FloatingTabBarTab(
@@ -1007,6 +1018,7 @@ private class FloatingTabBarScopeImpl : FloatingTabBarScope {
         onClick = onClick,
         onLongClick = onLongClick,
         indication = indication,
+        gestures = gestures,
       ),
     )
   }
@@ -1017,6 +1029,7 @@ private class FloatingTabBarScopeImpl : FloatingTabBarScope {
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
     indication: (@Composable () -> Indication)?,
+    gestures: EchoTweaksTabGestures,
   ) {
     standaloneTab =
       FloatingTabBarTab(
@@ -1026,6 +1039,7 @@ private class FloatingTabBarScopeImpl : FloatingTabBarScope {
         onClick = onClick,
         onLongClick = onLongClick,
         indication = indication,
+        gestures = gestures,
       )
   }
 }
@@ -1037,6 +1051,7 @@ private data class FloatingTabBarTab(
   val onClick: () -> Unit,
   val onLongClick: (() -> Unit)? = null,
   val indication: (@Composable () -> Indication)?,
+  val gestures: EchoTweaksTabGestures = EchoTweaksTabGestures(),
 )
 
 /** Represents the colors used in [FloatingTabBar]. */

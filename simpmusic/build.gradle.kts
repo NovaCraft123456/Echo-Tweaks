@@ -6,7 +6,7 @@ plugins {
 android {
   namespace = "com.music.simpmusic"
   compileSdk = 37
-
+  compileSdkMinor = 0
   defaultConfig { minSdk = 26 }
 
   compileOptions {

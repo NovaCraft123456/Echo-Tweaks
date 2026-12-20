@@ -476,6 +476,10 @@ fun NavGraphBuilder.navigationBuilder(
     GlassEffectSettings(navController, scrollBehavior)
   }
 
+  composable("settings/echo_tweaks") {
+    echo.tweaks.EchoTweaksSettingsScreen(navController, scrollBehavior)
+  }
+
   composable(
     route = "settings/content?highlightKey={highlightKey}",
     arguments =

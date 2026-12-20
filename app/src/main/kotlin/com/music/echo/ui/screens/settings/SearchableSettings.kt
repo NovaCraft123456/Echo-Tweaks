@@ -1797,6 +1797,18 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
 
     // Hardcoded Settings Missed by Generator
     SearchableSetting(
+      "Echo Tweaks",
+      stringResource(R.string.echo_tweaks_settings_desc),
+      "Echo Tweaks",
+      "settings/echo_tweaks",
+    ),
+    SearchableSetting(
+      stringResource(R.string.echo_tweaks_enable),
+      stringResource(R.string.echo_tweaks_enable_desc),
+      "Echo Tweaks",
+      "settings/echo_tweaks",
+    ),
+    SearchableSetting(
       "Liquid Glass",
       "Real-time backdrop blur effect for the player",
       "Appearance",

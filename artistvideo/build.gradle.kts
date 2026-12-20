@@ -7,7 +7,7 @@ plugins {
 android {
   namespace = "echo.music.iad1tya.artistvideo"
   compileSdk = 37
-
+  compileSdkMinor = 0
   defaultConfig { minSdk = 26 }
 
   compileOptions {

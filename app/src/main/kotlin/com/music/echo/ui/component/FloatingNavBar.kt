@@ -38,6 +38,11 @@ import echo.music.iad1tya.ui.screens.Screens
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
+import echo.tweaks.EchoTweaksAction
+import echo.tweaks.EchoTweaksConfig
+import echo.tweaks.EchoTweaksTabGestures
+import echo.tweaks.resolveLongPress
+import echo.tweaks.resolveTabGestures
 
 /**
  * The iOS 26 style floating navigation bar, an alternative to [AppNavigationBar].
@@ -63,7 +68,18 @@ fun AppFloatingNavBar(
   onMusicRecognitionClick: (() -> Unit)? = null,
   musicRecognitionContentDescription: String = "",
   onSearchLongClick: (() -> Unit)? = null,
+  // Echo Tweaks: optional multi-tap gestures. The default config changes nothing.
+  echoTweaksConfig: EchoTweaksConfig = EchoTweaksConfig(),
+  onEchoTweaksAction: (EchoTweaksAction, Screens) -> Unit = { _, _ -> },
 ) {
+
+  val runEchoTweaksAction: (Screens, EchoTweaksAction) -> Unit = { screen, action ->
+    if (action == EchoTweaksAction.EXPAND_BAR) {
+      scrollConnection.expand()
+    } else {
+      onEchoTweaksAction(action, screen)
+    }
+  }
 
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
@@ -192,6 +208,8 @@ fun AppFloatingNavBar(
         onMusicRecognitionClick,
         musicRecognitionContentDescription,
         isNothing,
+        echoTweaksConfig,
+        onEchoTweaksAction,
       ),
   ) {
     tabScreens.forEach { screen ->
@@ -218,6 +236,14 @@ fun AppFloatingNavBar(
       }
 
       val isSelected = screen.route == selectedTabKey
+      val tweaksGestures: EchoTweaksTabGestures =
+        echoTweaksConfig.resolveTabGestures(screen) { action -> runEchoTweaksAction(screen, action) }
+      val tweaksLongClick: (() -> Unit)? =
+        echoTweaksConfig.resolveLongPress(
+          screen = screen,
+          upstreamLongClick = null,
+          onTweakAction = { action -> runEchoTweaksAction(screen, action) },
+        )
       tab(
         key = screen.route,
         title = {
@@ -247,11 +273,21 @@ fun AppFloatingNavBar(
           }
         },
         onClick = { onItemClick(screen, isSelected) },
+        onLongClick = tweaksLongClick,
+        gestures = tweaksGestures,
       )
     }
 
     searchScreen?.let { screen ->
       val isSelected = screen.route == selectedTabKey
+      val tweaksGestures: EchoTweaksTabGestures =
+        echoTweaksConfig.resolveTabGestures(screen) { action -> runEchoTweaksAction(screen, action) }
+      val tweaksLongClick: (() -> Unit)? =
+        echoTweaksConfig.resolveLongPress(
+          screen = screen,
+          upstreamLongClick = onSearchLongClick,
+          onTweakAction = { action -> runEchoTweaksAction(screen, action) },
+        )
       standaloneTab(
         key = screen.route,
         icon = {
@@ -271,7 +307,8 @@ fun AppFloatingNavBar(
           }
         },
         onClick = { onItemClick(screen, isSelected) },
-        onLongClick = onSearchLongClick,
+        onLongClick = tweaksLongClick,
+        gestures = tweaksGestures,
       )
     }
   }

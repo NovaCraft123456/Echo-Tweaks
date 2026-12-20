@@ -22,8 +22,9 @@ plugins {
 // com.spotify.music, tested on OriginOS 7 / India) to install Echo under that package.
 val vivoIslandPackage = project.findProperty("vivoIslandPackage")?.toString()?.takeIf { it.isNotBlank() }
 
-// google-services.json only matches the default package, so skip Firebase for vivo builds.
-val hasGoogleServicesConfig = file("google-services.json").exists() && vivoIslandPackage == null
+// Echo Tweaks: the upstream google-services.json belongs to echo.music.iad1tya, so it does not
+// match the com.echotweaks package. Skip Firebase (analytics/crashlytics) for Echo Tweaks builds.
+val hasGoogleServicesConfig = false
 
 if (hasGoogleServicesConfig) {
   apply(plugin = "com.google.gms.google-services")
@@ -33,14 +34,16 @@ if (hasGoogleServicesConfig) {
 android {
   namespace = "echo.music.iad1tya"
   compileSdk = 37
+  compileSdkMinor = 0
   ndkVersion = "28.2.13676358"
 
   defaultConfig {
-    applicationId = vivoIslandPackage ?: "echo.music.iad1tya"
+    // Echo Tweaks uses its own applicationId so it can be installed next to official Echo Music.
+    applicationId = vivoIslandPackage ?: "com.echotweaks"
     minSdk = 26
     targetSdk = 36
     versionCode = 173
-    versionName = "1.4.12"
+    versionName = "1.4.12-tweaks"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true
@@ -172,8 +175,7 @@ android {
       buildConfigField("String", "ARCHITECTURE", "\"release\"")
     }
     debug {
-      // The island matches the exact package name, so no suffix for vivo builds.
-      applicationIdSuffix = if (vivoIslandPackage == null) ".debug" else null
+      // Echo Tweaks keeps one applicationId (com.echotweaks) for debug and release builds.
       isDebuggable = true
       signingConfig = signingConfigs.getByName("debug")
       buildConfigField("String", "ARCHITECTURE", "\"debug\"")

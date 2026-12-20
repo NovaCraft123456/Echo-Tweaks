@@ -229,6 +229,26 @@ fun SettingsScreen(
   }
 
   val personalizeItems = buildList {
+    if (
+      matches(
+        "echo tweaks",
+        "tap gestures",
+        "double tap",
+        "triple tap",
+        "long press",
+        "floating bar gestures",
+      )
+    ) {
+      add(
+        Material3SettingsItem(
+          isHighlighted = (highlightKey == "Echo Tweaks"),
+          icon = painterResource(R.drawable.tune),
+          title = { Text("Echo Tweaks") },
+          description = { Text(stringResource(R.string.echo_tweaks_settings_desc)) },
+          onClick = { navController.navigate("settings/echo_tweaks") },
+        ),
+      )
+    }
     if (matches(appearanceText, appearanceDesc, "theme", "liquid glass", "font")) {
       add(
         Material3SettingsItem(

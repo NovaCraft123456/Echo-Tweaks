@@ -197,6 +197,8 @@ import echo.music.iad1tya.playback.queues.ListQueue
 import echo.music.iad1tya.playback.queues.YouTubeQueue
 import echo.music.iad1tya.ui.component.*
 import echo.music.iad1tya.ui.component.AppFloatingNavBar
+import echo.tweaks.EchoTweaksAction
+import echo.tweaks.rememberEchoTweaksConfig
 import echo.music.iad1tya.ui.component.GlassEffectConfig
 import echo.music.iad1tya.ui.component.LocalAppBackdrop
 import echo.music.iad1tya.ui.component.LocalGlassEffectConfig
@@ -869,6 +871,7 @@ class MainActivity : ComponentActivity() {
               Screens.MainScreens
             }
           }
+        val echoTweaksConfig = rememberEchoTweaksConfig()
         val (useNewMiniPlayerDesign) =
           rememberPreference(UseNewMiniPlayerDesignKey, defaultValue = true)
         val (musicFlowEnabled) = rememberPreference(MusicFlowEnabledKey, defaultValue = true)
@@ -1566,6 +1569,46 @@ class MainActivity : ComponentActivity() {
                   }
                 }
 
+              val onEchoTweaksAction: (EchoTweaksAction, Screens) -> Unit =
+                remember(
+                  navController,
+                  coroutineScope,
+                  topAppBarScrollBehavior,
+                  playerBottomSheetState,
+                  playerConnection,
+                ) {
+                  { action: EchoTweaksAction, _: Screens ->
+                    fun openTab(target: Screens) {
+                      val selected = navController.currentDestination?.route == target.route
+                      onNavItemClick(target, selected)
+                    }
+                    when (action) {
+                      EchoTweaksAction.OPEN_HOME -> openTab(Screens.Home)
+                      EchoTweaksAction.OPEN_LIBRARY -> openTab(Screens.Library)
+                      EchoTweaksAction.OPEN_SEARCH -> openTab(Screens.Search)
+                      EchoTweaksAction.OPEN_PODCAST -> openTab(Screens.Podcast)
+                      EchoTweaksAction.SCROLL_TO_TOP -> {
+                        navController.currentBackStackEntry
+                          ?.savedStateHandle
+                          ?.set("scrollToTop", true)
+                        coroutineScope.launch {
+                          topAppBarScrollBehavior.state.resetHeightOffset()
+                        }
+                      }
+                      EchoTweaksAction.OPEN_PLAYER -> playerBottomSheetState.expandSoft()
+                      EchoTweaksAction.PLAY_PAUSE -> playerConnection?.togglePlayPause()
+                      EchoTweaksAction.NEXT_TRACK -> playerConnection?.seekToNext()
+                      EchoTweaksAction.PREVIOUS_TRACK -> playerConnection?.seekToPrevious()
+                      EchoTweaksAction.SHUFFLE ->
+                        playerConnection?.let { connection ->
+                          connection.player.shuffleModeEnabled =
+                            !connection.player.shuffleModeEnabled
+                        }
+                      else -> {}
+                    }
+                  }
+                }
+
               if (
                 !showRail &&
                   currentRoute != "update" &&
@@ -1620,6 +1663,8 @@ class MainActivity : ComponentActivity() {
                       onMusicRecognitionClick = onMusicRecognitionClick,
                       musicRecognitionContentDescription = stringResource(R.string.recognition),
                       onSearchLongClick = onRailSearchLongClick,
+                      echoTweaksConfig = echoTweaksConfig,
+                      onEchoTweaksAction = onEchoTweaksAction,
                       modifier =
                         Modifier.align(Alignment.BottomCenter)
                           .padding(horizontal = 16.dp)

@@ -8,6 +8,7 @@ plugins {
 android {
   namespace = "com.music.echo.playback"
   compileSdk = 37
+  compileSdkMinor = 0
   defaultConfig {
     minSdk = 26
     consumerProguardFiles("consumer-rules.pro")
