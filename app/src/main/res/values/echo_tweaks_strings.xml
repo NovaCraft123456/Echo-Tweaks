@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Echo Tweaks strings. Echo Tweaks is a modified build of Echo Music, licensed under GPL-3.0. -->
+<resources>
+    <string name="echo_tweaks_title">Echo Tweaks</string>
+    <string name="echo_tweaks_settings_desc">Customize multi-tap gestures on the floating navigation bar</string>
+    <string name="echo_tweaks_enable">Enable tap gestures</string>
+    <string name="echo_tweaks_enable_desc">Use double tap, triple tap and long press on the floating navigation bar. When off, every tab behaves as normal.</string>
+    <string name="echo_tweaks_floating_bar_required">Turn on the floating navigation bar in Appearance › Liquid Glass to see these gestures.</string>
+    <string name="echo_tweaks_section_taps">Tap gestures</string>
+    <string name="echo_tweaks_single_tap_hint">Single tap always opens the tab. A double or triple tap does not also open it.</string>
+    <string name="echo_tweaks_gesture_double_tap">Double tap</string>
+    <string name="echo_tweaks_gesture_triple_tap">Triple tap</string>
+    <string name="echo_tweaks_gesture_long_press">Long press</string>
+    <string name="echo_tweaks_action_default">Default</string>
+    <string name="echo_tweaks_action_default_desc">Normal tab action (open this tab)</string>
+    <string name="echo_tweaks_action_off">Off</string>
+    <string name="echo_tweaks_action_off_desc">Do nothing</string>
+    <string name="echo_tweaks_action_open_home">Open Home</string>
+    <string name="echo_tweaks_action_open_library">Open Library</string>
+    <string name="echo_tweaks_action_open_search">Open Search</string>
+    <string name="echo_tweaks_action_open_podcast">Open Podcast</string>
+    <string name="echo_tweaks_action_scroll_to_top">Scroll to top</string>
+    <string name="echo_tweaks_action_open_player">Open full player</string>
+    <string name="echo_tweaks_action_play_pause">Play / Pause</string>
+    <string name="echo_tweaks_action_next_track">Next track</string>
+    <string name="echo_tweaks_action_previous_track">Previous track</string>
+    <string name="echo_tweaks_action_shuffle">Toggle shuffle</string>
+    <string name="echo_tweaks_action_expand_bar">Expand floating bar</string>
+</resources>
